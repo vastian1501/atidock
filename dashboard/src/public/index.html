@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laragon Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Laragon Dashboard</h1>
+    <nav>
+      <button class="tab-btn active" data-tab="services">Services</button>
+      <button class="tab-btn" data-tab="projects">Projects</button>
+      <button class="tab-btn" data-tab="databases">Databases</button>
+      <button class="tab-btn" data-tab="logs">Logs</button>
+      <button class="tab-btn" data-tab="info">PHP Info</button>
+      <button class="tab-btn" data-tab="ports">Ports</button>
+    </nav>
+  </header>
+  <main>
+    <section id="tab-services" class="tab active"></section>
+    <section id="tab-projects" class="tab"></section>
+    <section id="tab-databases" class="tab"></section>
+    <section id="tab-logs" class="tab"></section>
+    <section id="tab-info" class="tab"></section>
+    <section id="tab-ports" class="tab"></section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
