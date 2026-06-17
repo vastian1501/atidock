@@ -4,6 +4,8 @@ test('contains server_name and ssl listen when hasPublic=true', () => {
   const cfg = generateVhostConfig('myapp', true);
   expect(cfg).toContain('server_name myapp.test');
   expect(cfg).toContain('listen 443 ssl');
+  expect(cfg).toContain('ssl_certificate /etc/ssl/local/local.pem');
+  expect(cfg).toContain('ssl_certificate_key /etc/ssl/local/local.key');
   expect(cfg).toContain('/var/www/myapp/public');
   expect(cfg).toContain('fastcgi_pass php-fpm:9000');
 });

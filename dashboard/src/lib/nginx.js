@@ -10,6 +10,8 @@ function generateVhostConfig(name, hasPublic) {
   return `server {
     listen 443 ssl;
     server_name ${name}.test;
+    ssl_certificate /etc/ssl/local/local.pem;
+    ssl_certificate_key /etc/ssl/local/local.key;
     root ${root};
     index index.php index.html;
 
@@ -55,4 +57,4 @@ async function removeVhost(name) {
   await reloadNginx();
 }
 
-module.exports = { generateVhostConfig, createVhost, removeVhost };
+module.exports = { generateVhostConfig, createVhost, removeVhost, reloadNginx };
