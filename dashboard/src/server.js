@@ -11,6 +11,9 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.set('io', io);
 
+const servicesRouter = require('./routes/services');
+app.use('/api/services', servicesRouter);
+
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 function startServer(port) {
