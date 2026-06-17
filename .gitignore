@@ -1,0 +1,9 @@
+.env
+data/
+ssl/*.pem
+ssl/*.key
+config/nginx/vhosts/*.conf
+node_modules/
+desktop.ini
+Other/
+.claude/
