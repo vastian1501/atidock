@@ -14,6 +14,9 @@ app.set('io', io);
 const servicesRouter = require('./routes/services');
 app.use('/api/services', servicesRouter);
 
+const databasesRouter = require('./routes/databases');
+app.use('/api/databases', databasesRouter);
+
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 function startServer(port) {
