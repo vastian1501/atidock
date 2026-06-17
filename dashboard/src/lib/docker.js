@@ -27,15 +27,35 @@ async function listServices() {
   const project = all.filter((c) => c.Names.some((n) => n.startsWith(`/${PROJECT}-`)));
   return Promise.all(
     project.map(async (c) => {
-      const info = await docker.getContainer(c.Id).inspect();
+      const container = docker.getContainer(c.Id);
+      const info = await container.inspect();
       const ports = Object.entries(info.NetworkSettings.Ports || {})
         .flatMap(([, bindings]) => (bindings || []).map((b) => b.HostPort))
         .filter(Boolean);
+
+      let memUsage = null;
+      let memLimit = null;
+      let startedAt = null;
+
+      if (info.State.Status === 'running') {
+        startedAt = info.State.StartedAt;
+        try {
+          const stats = await container.stats({ stream: false });
+          memUsage = stats.memory_stats.usage ?? null;
+          memLimit = stats.memory_stats.limit ?? null;
+        } catch {
+          // stats not available
+        }
+      }
+
       return {
         name: serviceName(info.Name),
         status: info.State.Status,
         image: info.Config.Image,
         ports,
+        startedAt,
+        memUsage,
+        memLimit,
       };
     })
   );

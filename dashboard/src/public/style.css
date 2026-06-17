@@ -175,15 +175,10 @@ body {
 }
 
 .stat-value {
-  font-size: 1rem;
+  font-size: 1.1rem;
   color: var(--success);
   font-weight: 700;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+  transition: color 0.5s ease;
 }
 
 .main-content {

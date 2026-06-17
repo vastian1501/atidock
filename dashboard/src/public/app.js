@@ -1,10 +1,5 @@
 const socket = io();
 
-// Storage for status metrics
-const metrics = {
-  services: {},
-};
-
 // Sidebar navigation
 document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -25,21 +20,42 @@ document.querySelectorAll('.nav-btn').forEach((btn) => {
 });
 
 // Gauge helper
-function createGaugeHTML(label, value, max = 100, unit = '%') {
-  const percentage = Math.min((value / max) * 100, 100);
-  return `<div class="gauge" style="--percentage: ${percentage}deg">
+function createGaugeHTML(value, max, unit) {
+  const pct = Math.min((value / max) * 100, 100);
+  const deg = (pct / 100) * 360;
+  return `<div class="gauge" style="--percentage: ${deg}deg">
     <div class="gauge-value">${Math.round(value)}<span class="gauge-unit">${unit}</span></div>
   </div>`;
 }
 
-// Mini chart helper
-function createMiniChartHTML(values, label = 'Activity') {
-  const bars = values.map((v) => {
-    const height = (v / Math.max(...values, 1)) * 100;
-    return `<div class="chart-bar" style="height: ${height}%" title="${v}"></div>`;
-  }).join('');
-  return `<div class="mini-chart">${bars}</div>`;
+// Uptime helper: seconds → human string
+function uptimeString(startedAt) {
+  const started = new Date(startedAt);
+  const now = new Date();
+  const seconds = Math.floor((now - started) / 1000);
+  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  return `${Math.floor(seconds / 86400)}d`;
 }
+
+// Status indicator — real Docker health check
+async function updateStatusIndicator() {
+  const indicator = document.getElementById('status-indicator');
+  if (!indicator) return;
+  try {
+    const res = await fetch('/api/services');
+    if (!res.ok) throw new Error('not ok');
+    indicator.style.color = '#6EBD9E';
+    indicator.title = 'Docker reachable';
+  } catch {
+    indicator.style.color = '#dc2626';
+    indicator.title = 'Docker unreachable';
+  }
+}
+
+updateStatusIndicator();
+setInterval(updateStatusIndicator, 10000);
 
 // ── Services ────────────────────────────────────────────────────────────────
 
@@ -58,11 +74,8 @@ async function loadServices() {
 function serviceCard(s) {
   const isRunning = s.status === 'running';
   const badge = `<span class="badge badge-${s.status}">
-    ${s.status === 'running' ? 'Running' : 'Stopped'}
+    ${isRunning ? 'Running' : s.status}
   </span>`;
-
-  const uptime = Math.floor(Math.random() * 100);
-  const memoryUsage = Math.floor(Math.random() * 80 + 20);
 
   const action = isRunning
     ? `<button class="btn btn-stop" data-name="${s.name}">
@@ -88,13 +101,32 @@ function serviceCard(s) {
     </a>`);
   }
 
-  const gauges = isRunning ? `
-    <div class="gauge-container">
-      ${createGaugeHTML('Memory', memoryUsage, 100, '%')}
-      ${createGaugeHTML('Uptime', uptime, 100, 'd')}
-    </div>
-    ${createMiniChartHTML([20, 35, 28, 42, 38, 45, 52, 48, 55, 60], 'CPU')}
-  ` : '';
+  let gauges = '';
+  if (isRunning) {
+    const gaugeItems = [];
+
+    if (s.memUsage !== null && s.memLimit) {
+      const memPct = (s.memUsage / s.memLimit) * 100;
+      const memMB = Math.round(s.memUsage / 1024 / 1024);
+      gaugeItems.push(`<div style="text-align:center">
+        ${createGaugeHTML(memPct, 100, '%')}
+        <div style="font-size:0.65rem;color:var(--text-secondary);margin-top:0.3rem">${memMB}MB RAM</div>
+      </div>`);
+    }
+
+    if (s.startedAt) {
+      gaugeItems.push(`<div style="text-align:center">
+        <div class="gauge">
+          <div class="gauge-value" style="font-size:1rem">${uptimeString(s.startedAt)}</div>
+        </div>
+        <div style="font-size:0.65rem;color:var(--text-secondary);margin-top:0.3rem">Uptime</div>
+      </div>`);
+    }
+
+    if (gaugeItems.length) {
+      gauges = `<div class="gauge-container">${gaugeItems.join('')}</div>`;
+    }
+  }
 
   return `<div class="card">
     <div class="card-header">
