@@ -585,54 +585,80 @@ h3::before {
 }
 
 @media (max-width: 768px) {
-  .app-container {
-    flex-direction: column;
+  body {
+    overflow: auto;
   }
 
-  .sidebar {
-    width: 100%;
-    flex-direction: row;
+  .app-container {
+    flex-direction: column;
     height: auto;
-    padding: 0.75rem;
-    overflow-x: auto;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    min-height: 100vh;
+  }
+
+  /* Sidebar fija abajo como bottom nav bar */
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 64px;
+    flex-direction: row;
+    padding: 0;
+    gap: 0;
+    overflow: visible;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+    z-index: 100;
   }
 
   .sidebar-header {
-    display: flex;
-    flex-direction: row;
-    gap: 0.5rem;
-    padding: 0;
-    border: none;
-  }
-
-  .sidebar-title {
-    font-size: 0.9rem;
-    width: auto;
+    display: none;
   }
 
   .sidebar-nav {
     flex-direction: row;
-    gap: 0.5rem;
-    overflow-x: auto;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    align-items: stretch;
   }
 
   .nav-btn {
-    width: 55px;
-    height: 55px;
+    flex: 1;
+    width: auto;
+    height: 100%;
+    border-radius: 0;
+    flex-direction: column;
+    font-size: 0.6rem;
+    gap: 0.2rem;
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  .nav-btn:hover {
+    box-shadow: none;
+    background: rgba(15, 87, 68, 0.07);
+  }
+
+  .nav-btn.active {
+    background: var(--bg);
+    color: var(--accent);
+    box-shadow: inset 0 3px 0 var(--accent);
   }
 
   .nav-btn span {
-    display: none;
+    display: block;
+  }
+
+  /* Main wrapper ocupa todo el ancho, deja espacio para bottom nav */
+  .main-wrapper {
+    width: 100%;
+    padding-bottom: 64px;
   }
 
   .cards {
-    grid-template-columns: 1fr;
-  }
-
-  .main-wrapper {
-    flex: 1;
-    min-height: 0;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   }
 
   .main-content {
@@ -640,24 +666,11 @@ h3::before {
   }
 
   .top-header {
-    padding: 1rem;
+    padding: 1rem 1.25rem;
   }
 
   .top-header h1 {
-    font-size: 1.15rem;
-  }
-
-  .header-stats {
-    gap: 1rem;
-  }
-
-  .gauge-container {
-    gap: 0.75rem;
-  }
-
-  .gauge {
-    width: 60px;
-    height: 60px;
+    font-size: 1.1rem;
   }
 
   .form-row {
@@ -667,23 +680,16 @@ h3::before {
 
 @media (max-width: 480px) {
   .cards {
+    grid-template-columns: 1fr;
     gap: 1rem;
   }
 
   .card {
-    padding: 1rem;
-  }
-
-  .top-header {
-    padding: 0.75rem;
+    padding: 1.25rem;
   }
 
   .top-header h1 {
     font-size: 1rem;
-  }
-
-  .sidebar-title {
-    display: none;
   }
 
   .form-row {
@@ -695,19 +701,16 @@ h3::before {
     width: 100%;
   }
 
-  input, select, .btn {
-    width: 100%;
-  }
-
   table {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
   }
 
   th, td {
-    padding: 0.5rem 0.6rem;
+    padding: 0.5rem 0.75rem;
   }
 
   .gauge-container {
-    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1.5rem;
   }
 }
