@@ -11,7 +11,7 @@ function generateVhostConfig(name, hasPublic) {
     listen 443 ssl;
     server_name ${name}.test;
     ssl_certificate /etc/ssl/local/local.pem;
-    ssl_certificate_key /etc/ssl/local/local.key;
+    ssl_certificate_key /etc/ssl/local/local-key.pem;
     root ${root};
     index index.php index.html;
 

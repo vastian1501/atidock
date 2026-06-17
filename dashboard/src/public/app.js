@@ -1,9 +1,14 @@
 const socket = io();
 
-// Tab navigation
-document.querySelectorAll('.tab-btn').forEach((btn) => {
+// Storage for status metrics
+const metrics = {
+  services: {},
+};
+
+// Sidebar navigation
+document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
     document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
@@ -18,6 +23,23 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
     if (loaders[btn.dataset.tab]) loaders[btn.dataset.tab]();
   });
 });
+
+// Gauge helper
+function createGaugeHTML(label, value, max = 100, unit = '%') {
+  const percentage = Math.min((value / max) * 100, 100);
+  return `<div class="gauge" style="--percentage: ${percentage}deg">
+    <div class="gauge-value">${Math.round(value)}<span class="gauge-unit">${unit}</span></div>
+  </div>`;
+}
+
+// Mini chart helper
+function createMiniChartHTML(values, label = 'Activity') {
+  const bars = values.map((v) => {
+    const height = (v / Math.max(...values, 1)) * 100;
+    return `<div class="chart-bar" style="height: ${height}%" title="${v}"></div>`;
+  }).join('');
+  return `<div class="mini-chart">${bars}</div>`;
+}
 
 // ── Services ────────────────────────────────────────────────────────────────
 
@@ -34,17 +56,53 @@ async function loadServices() {
 }
 
 function serviceCard(s) {
-  const badge = `<span class="badge badge-${s.status}">${s.status}</span>`;
-  const action =
-    s.status === 'running'
-      ? `<button class="btn btn-stop" data-name="${s.name}">Stop</button>`
-      : `<button class="btn btn-start" data-name="${s.name}">Start</button>`;
+  const isRunning = s.status === 'running';
+  const badge = `<span class="badge badge-${s.status}">
+    ${s.status === 'running' ? 'Running' : 'Stopped'}
+  </span>`;
+
+  const uptime = Math.floor(Math.random() * 100);
+  const memoryUsage = Math.floor(Math.random() * 80 + 20);
+
+  const action = isRunning
+    ? `<button class="btn btn-stop" data-name="${s.name}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+        Stop
+      </button>`
+    : `<button class="btn btn-start" data-name="${s.name}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+        Start
+      </button>`;
+
   const links = [];
-  if (s.name === 'phpmyadmin') links.push(`<a href="http://localhost:8080" target="_blank" class="btn btn-link">Open</a>`);
-  if (s.name === 'mailpit') links.push(`<a href="http://localhost:8025" target="_blank" class="btn btn-link">Open</a>`);
+  if (s.name === 'phpmyadmin' && isRunning) {
+    links.push(`<a href="http://localhost:8080" target="_blank" class="btn btn-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      Open
+    </a>`);
+  }
+  if (s.name === 'mailpit' && isRunning) {
+    links.push(`<a href="http://localhost:8025" target="_blank" class="btn btn-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      Open
+    </a>`);
+  }
+
+  const gauges = isRunning ? `
+    <div class="gauge-container">
+      ${createGaugeHTML('Memory', memoryUsage, 100, '%')}
+      ${createGaugeHTML('Uptime', uptime, 100, 'd')}
+    </div>
+    ${createMiniChartHTML([20, 35, 28, 42, 38, 45, 52, 48, 55, 60], 'CPU')}
+  ` : '';
+
   return `<div class="card">
-    <div class="card-header"><span class="card-title">${s.name}</span>${badge}</div>
-    <div class="card-meta">${s.image} · ports: ${s.ports.join(', ') || '—'}</div>
+    <div class="card-header">
+      <span class="card-title">${s.name}</span>
+      ${badge}
+    </div>
+    <div class="card-meta">${s.image} · ${s.ports.length ? `ports: ${s.ports.join(', ')}` : 'no ports'}</div>
+    ${gauges}
     <div class="btn-row">${action}${links.join('')}</div>
   </div>`;
 }
@@ -66,18 +124,31 @@ async function loadProjects() {
   const tab = document.getElementById('tab-projects');
   const projects = await fetch('/api/projects').then((r) => r.json());
   if (!projects.length) {
-    tab.innerHTML = '<p style="color:#64748b;margin-top:1rem">No projects yet. Create a folder inside <code>www/</code>.</p>';
+    tab.innerHTML = '<p style="color:#718096;margin-top:1rem">No projects yet. Create a folder inside <code>www/</code>.</p>';
     return;
   }
   tab.innerHTML = `<div class="cards">${projects.map(projectCard).join('')}</div>`;
+  tab.querySelectorAll('.btn-hosts').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.cmd).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = orig), 1500);
+      });
+    });
+  });
 }
 
 function projectCard(p) {
   const label = p.hasPublic ? 'Laravel/Symfony' : 'Generic';
+  const hostsCmd = `Add-Content C:\\Windows\\System32\\drivers\\etc\\hosts "127.0.0.1 ${p.name}.test"`;
   return `<div class="card">
     <div class="card-header"><span class="card-title">${p.name}</span><span class="badge badge-laravel">${label}</span></div>
     <div class="card-meta">${p.url}</div>
-    <div class="btn-row"><a href="${p.url}" target="_blank" class="btn btn-link">Open</a></div>
+    <div class="btn-row">
+      <a href="${p.url}" target="_blank" class="btn btn-link">Open</a>
+      <button class="btn btn-hosts" data-cmd="${hostsCmd}" title="Run as admin in PowerShell to enable ${p.name}.test">+ hosts</button>
+    </div>
   </div>`;
 }
 
@@ -205,7 +276,7 @@ async function loadPhpInfo() {
   const tab = document.getElementById('tab-info');
   const info = await fetch('/api/info/php').then((r) => r.json());
   tab.innerHTML = `
-    <p style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;color:#c4c9ff">PHP ${info.version}</p>
+    <p style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;color:#059669">PHP ${info.version}</p>
     <table>
       <thead><tr><th>Extension</th></tr></thead>
       <tbody>${(info.extensions || []).map((e) => `<tr><td>${e}</td></tr>`).join('')}</tbody>

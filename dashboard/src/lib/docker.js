@@ -1,6 +1,6 @@
 const Dockerode = require('dockerode');
 
-const PROJECT = process.env.COMPOSE_PROJECT_NAME || 'laragon-docker';
+const PROJECT = process.env.COMPOSE_PROJECT_NAME || 'atidock';
 
 function getClient() {
   return new Dockerode({

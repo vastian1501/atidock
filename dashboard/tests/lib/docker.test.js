@@ -17,13 +17,13 @@ const mockContainer = (name, state, ports = {}) => ({
 beforeEach(() => {
   Dockerode.mockClear();
   Dockerode.prototype.listContainers = jest.fn().mockResolvedValue([
-    { Id: 'abc1', Names: ['/laragon-docker-nginx-1'] },
-    { Id: 'abc2', Names: ['/laragon-docker-mysql-1'] },
+    { Id: 'abc1', Names: ['/atidock-nginx-1'] },
+    { Id: 'abc2', Names: ['/atidock-mysql-1'] },
   ]);
   Dockerode.prototype.getContainer = jest.fn((id) =>
     id === 'abc1'
-      ? mockContainer('laragon-docker-nginx-1', 'running', { '80/tcp': [{ HostPort: '80' }] })
-      : mockContainer('laragon-docker-mysql-1', 'running', {})
+      ? mockContainer('atidock-nginx-1', 'running', { '80/tcp': [{ HostPort: '80' }] })
+      : mockContainer('atidock-mysql-1', 'running', {})
   );
 });
 
@@ -35,9 +35,9 @@ test('listServices returns array with name and status', async () => {
 
 test('startService calls container.start()', async () => {
   Dockerode.prototype.listContainers.mockResolvedValue([
-    { Id: 'abc2', Names: ['/laragon-docker-mysql-1'] },
+    { Id: 'abc2', Names: ['/atidock-mysql-1'] },
   ]);
-  const container = mockContainer('laragon-docker-mysql-1', 'exited');
+  const container = mockContainer('atidock-mysql-1', 'exited');
   Dockerode.prototype.getContainer = jest.fn().mockReturnValue(container);
   await startService('mysql');
   expect(container.start).toHaveBeenCalled();
@@ -45,9 +45,9 @@ test('startService calls container.start()', async () => {
 
 test('stopService calls container.stop()', async () => {
   Dockerode.prototype.listContainers.mockResolvedValue([
-    { Id: 'abc1', Names: ['/laragon-docker-nginx-1'] },
+    { Id: 'abc1', Names: ['/atidock-nginx-1'] },
   ]);
-  const container = mockContainer('laragon-docker-nginx-1', 'running');
+  const container = mockContainer('atidock-nginx-1', 'running');
   Dockerode.prototype.getContainer = jest.fn().mockReturnValue(container);
   await stopService('nginx');
   expect(container.stop).toHaveBeenCalled();
@@ -55,10 +55,10 @@ test('stopService calls container.stop()', async () => {
 
 test('getContainerLogs returns string', async () => {
   Dockerode.prototype.listContainers.mockResolvedValue([
-    { Id: 'abc1', Names: ['/laragon-docker-nginx-1'] },
+    { Id: 'abc1', Names: ['/atidock-nginx-1'] },
   ]);
   Dockerode.prototype.getContainer = jest.fn().mockReturnValue(
-    mockContainer('laragon-docker-nginx-1', 'running')
+    mockContainer('atidock-nginx-1', 'running')
   );
   const logs = await getContainerLogs('nginx', 50);
   expect(typeof logs).toBe('string');

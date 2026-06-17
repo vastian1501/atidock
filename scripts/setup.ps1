@@ -1,6 +1,6 @@
 #Requires -RunAsAdministrator
 
-Write-Host "=== Laragon Docker Setup ===" -ForegroundColor Cyan
+Write-Host "=== AtiDock Setup ===" -ForegroundColor Cyan
 
 # 1. Verify Docker is running
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
@@ -37,16 +37,28 @@ Get-ChildItem -Filter "_wildcard*" | ForEach-Object {
 }
 Pop-Location
 
-# 5. Add *.test entry to hosts file (idempotent)
+# 5. Add per-project hosts entries (Windows does not support wildcard *.test)
 $hostsPath = "C:\Windows\System32\drivers\etc\hosts"
-$entry = "127.0.0.1 *.test"
+$wwwPath = Join-Path $PSScriptRoot "..\www"
 $current = Get-Content $hostsPath -Raw
-if ($current -notlike "*$entry*") {
-    Write-Host "Adding *.test to hosts file..." -ForegroundColor Yellow
-    Add-Content $hostsPath "`n$entry"
-} else {
-    Write-Host "*.test already in hosts file." -ForegroundColor Green
+
+function Add-HostsEntry($name) {
+    $entry = "127.0.0.1 $name.test"
+    if ($current -notlike "*$entry*") {
+        Add-Content $hostsPath "`n$entry"
+        Write-Host "  Added: $entry" -ForegroundColor Green
+        $current = Get-Content $hostsPath -Raw
+    }
 }
+
+Write-Host "Updating hosts file for existing projects..." -ForegroundColor Yellow
+if (Test-Path $wwwPath) {
+    Get-ChildItem $wwwPath -Directory | Where-Object { $_.Name -notlike ".*" } | ForEach-Object {
+        Add-HostsEntry $_.Name
+    }
+}
+Write-Host "Note: for new projects added later, click '+ hosts' in the dashboard" -ForegroundColor DarkGray
+Write-Host "      then run the copied command in an elevated PowerShell." -ForegroundColor DarkGray
 
 # 6. Create .env if missing
 $root = Join-Path $PSScriptRoot ".."
@@ -64,7 +76,7 @@ docker compose up -d --build
 Pop-Location
 
 Write-Host ""
-Write-Host "=== Setup complete! ===" -ForegroundColor Green
+Write-Host "=== AtiDock ready! ===" -ForegroundColor Green
 Write-Host "Dashboard  : http://localhost:9000"  -ForegroundColor Cyan
 Write-Host "PHPMyAdmin : http://localhost:8080"  -ForegroundColor Cyan
 Write-Host "MailPit    : http://localhost:8025"  -ForegroundColor Cyan

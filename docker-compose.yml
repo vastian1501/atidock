@@ -14,14 +14,14 @@ services:
     depends_on:
       - php-fpm
     networks:
-      - laragon
+      - atidock
 
   php-fpm:
     build: ./config/php
     volumes:
       - ./www:/var/www
     networks:
-      - laragon
+      - atidock
 
   mysql:
     image: mysql:8
@@ -36,7 +36,7 @@ services:
       - ./data/mysql:/var/lib/mysql
       - ./config/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
     networks:
-      - laragon
+      - atidock
 
   postgres:
     image: postgis/postgis:16-3.4
@@ -49,7 +49,7 @@ services:
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
     networks:
-      - laragon
+      - atidock
 
   phpmyadmin:
     image: phpmyadmin
@@ -61,7 +61,7 @@ services:
     depends_on:
       - mysql
     networks:
-      - laragon
+      - atidock
 
   mailpit:
     image: axllent/mailpit
@@ -69,7 +69,7 @@ services:
       - "${MAILPIT_PORT:-8025}:8025"
       - "${MAILPIT_SMTP_PORT:-1025}:1025"
     networks:
-      - laragon
+      - atidock
 
   dashboard:
     build: ./dashboard
@@ -90,14 +90,14 @@ services:
       WWW_PATH: /var/www
       VHOSTS_PATH: /app/vhosts
       DASHBOARD_PORT: 9000
-      COMPOSE_PROJECT_NAME: laragon-docker
+      COMPOSE_PROJECT_NAME: atidock
     depends_on:
       - nginx
       - mysql
       - postgres
     networks:
-      - laragon
+      - atidock
 
 networks:
-  laragon:
+  atidock:
     driver: bridge

@@ -3,29 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laragon Dashboard</title>
+  <title>AtiDock - Control Panel</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>Laragon Dashboard</h1>
-    <nav>
-      <button class="tab-btn active" data-tab="services">Services</button>
-      <button class="tab-btn" data-tab="projects">Projects</button>
-      <button class="tab-btn" data-tab="databases">Databases</button>
-      <button class="tab-btn" data-tab="logs">Logs</button>
-      <button class="tab-btn" data-tab="info">PHP Info</button>
-      <button class="tab-btn" data-tab="ports">Ports</button>
-    </nav>
-  </header>
-  <main>
-    <section id="tab-services" class="tab active"></section>
-    <section id="tab-projects" class="tab"></section>
-    <section id="tab-databases" class="tab"></section>
-    <section id="tab-logs" class="tab"></section>
-    <section id="tab-info" class="tab"></section>
-    <section id="tab-ports" class="tab"></section>
-  </main>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1A3636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="M10 8h4"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M17 16h4"/><path d="M19 12V3"/><path d="M19 21v-5"/><path d="M3 14h4"/><path d="M5 10V3"/><path d="M5 21v-7"/></svg>
+        <span class="sidebar-title">AtiDock</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="services" title="Services">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="2.18" ry="2.18"/><line x1="7" x2="17" y1="6" y2="6"/><line x1="7" x2="17" y1="12" y2="12"/><line x1="7" x2="17" y1="18" y2="18"/></svg>
+          <span>Services</span>
+        </button>
+        <button class="nav-btn" data-tab="projects" title="Projects">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7"/><path d="M18.5 3.5l-5.5 5.5"/><circle cx="18.5" cy="3.5" r="1.5"/></svg>
+          <span>Projects</span>
+        </button>
+        <button class="nav-btn" data-tab="databases" title="Databases">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span>Databases</span>
+        </button>
+        <button class="nav-btn" data-tab="logs" title="Logs">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <span>Logs</span>
+        </button>
+        <button class="nav-btn" data-tab="info" title="PHP Info">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>Info</span>
+        </button>
+        <button class="nav-btn" data-tab="ports" title="Ports">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><path d="M9 6v12M15 5h4v4h-4v10h4"/></svg>
+          <span>Ports</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-header">
+        <div class="header-content">
+          <h1>Control Panel</h1>
+          <div class="header-stats">
+            <div class="stat-item">
+              <span class="stat-label">Status</span>
+              <span class="stat-value" id="status-indicator">●</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section id="tab-services" class="tab active"></section>
+        <section id="tab-projects" class="tab"></section>
+        <section id="tab-databases" class="tab"></section>
+        <section id="tab-logs" class="tab"></section>
+        <section id="tab-info" class="tab"></section>
+        <section id="tab-ports" class="tab"></section>
+      </main>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/app.js"></script>
 </body>

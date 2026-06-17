@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y \
     libwebp-dev \
     libzip-dev \
     libicu-dev \
+    libonig-dev \
     msmtp \
     --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
